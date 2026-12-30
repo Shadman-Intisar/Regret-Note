@@ -104,6 +104,9 @@ fieldset{border:0;padding:0;margin:14px 0 0}.chips{display:flex;flex-wrap:wrap;g
 #toast{position:fixed;z-index:9;left:50%;translate:-50% 0;bottom:calc(92px + var(--sb));background:var(--ink);color:#000000;border-radius:16px;padding:6px 8px 6px 18px;display:flex;gap:8px;align-items:center;min-height:52px;width:max-content;max-width:calc(100% - 32px);font-weight:500}#toast button{background:none;border:0;min-height:44px;padding:0 12px;font-weight:600;color:#0c6e50}
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
 @media(min-width:760px){dialog{margin:auto;border-radius:28px}.grid{grid-template-columns:1fr 1fr}#home{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}.list{margin-top:14px}}
+/* computer: the menu moves to the top, the note gets bigger */
+@media(min-width:760px){header{padding-top:18px;padding-bottom:14px}header claude-share{position:relative;z-index:6}nav{position:absolute;top:14px;bottom:auto;width:420px;padding:5px;box-shadow:none}nav a{flex:1 1 auto;white-space:nowrap;flex-direction:row;gap:8px;min-height:44px;font-size:15px}nav a:hover{color:var(--ink)}nav a[aria-current]:hover{color:var(--mint)}.bdg{position:static;font-size:13px}main{padding-bottom:40px}#toast{bottom:28px}
+.stage{height:320px}.cash{scale:1.32}.btn:hover{filter:brightness(1.08)}.row:hover strong{color:var(--mint)}.list{margin-top:30px}.deck{height:clamp(230px,calc(100dvh - 390px - var(--n,0px)),400px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fl{display:none}}
 </style></head><body>
 <header><div><h1>Regret Note</h1><p class="by">by Shadman Intisar</p></div></header>
@@ -122,7 +125,7 @@ fieldset{border:0;padding:0;margin:14px 0 0}.chips{display:flex;flex-wrap:wrap;g
   <div id="rows"></div><p class="foot"><button class="link" id="demoOn">Try it with sample buys</button></p></div>
 </section>
 <section id="check-ins" hidden><div class="ci">
- <div id="ask"><h2>Glad you bought it?</h2><p>Swipe right for yes, left for regret.</p>
+ <div id="ask"><h2>Glad you bought it?</h2><p id="how">Swipe right for yes, left for regret.</p>
   <div class="deck" id="deck"></div>
   <div class="ans"><button class="btn r" data-v="r">Regret</button><button class="btn" data-v="m">Meh</button><button class="btn w" data-v="w">Worth it</button></div>
   <button class="link" id="later">Ask me in 2 days</button></div>
@@ -239,15 +242,16 @@ function answer(v){const x=D0[0];if(!x)return;const e=nodes.get(x.id),b=e.getBou
  e.classList.add('fly');e.offsetWidth;e.style.transform=v=='m'?'translate3d(0,-120vh,0)':`translate3d(${v=='w'?130:-130}vw,60px,0) rotate(${v=='w'?28:-28}deg)`;if(v!='m')e.querySelector('.st.'+v).style.opacity=1;setTimeout(()=>e.remove(),450);
  burst(b.left+b.width/2,b.top+b.height/2,v,v=='m'?6:Math.min(46,16+Math.round(x.p/6)));
  write(x.id,{...x,v,va:Date.now()});toast(`${VERD[v]}: ${x.n}`,()=>write(old.id,old));$('#deck .card:not(.fly)')?.focus({preventScroll:true})}
+if(matchMedia('(hover:hover) and (pointer:fine)').matches)$('#how').textContent='Drag right for yes, left for regret, or use the arrow keys.';
 $$('.ans button').forEach(b=>b.onclick=()=>answer(b.dataset.v));
 $('#later').onclick=()=>{const x=D0[0];if(x){write(x.id,{...x,nx:Date.now()+2*DAY});toast("We'll ask again in 2 days",()=>write(x.id,x))}};
 addEventListener('keydown',e=>{if(cur()!='check-ins'||$('dialog[open]')||/INPUT/.test(e.target.tagName))return;if(e.key=='ArrowRight')answer('w');if(e.key=='ArrowLeft')answer('r')});
 
 /* ---------- plain web version: private to this phone, with a backup ---------- */
-const KEEP=`<div style="margin-top:36px"><h3 style="font-size:21px">Your buys stay on this phone</h3><p class="dim" style="margin-top:4px">Nobody else with the app can see them. They don't follow you to a new phone, so save a backup now and then.</p><div class="acts" style="margin-left:0"><button class="btn" id="bSave" style="flex:1">Save a backup</button><button class="btn" id="bLoad" style="flex:1">Restore</button></div></div>`;
+const KEEP=`<div style="margin-top:36px"><h3 style="font-size:21px">Your buys stay on this device</h3><p class="dim" style="margin-top:4px">Nobody else with the app can see them. They don't follow you to another phone or computer, so save a backup now and then.</p><div class="acts" style="margin-left:0"><button class="btn" id="bSave" style="flex:1">Save a backup</button><button class="btn" id="bLoad" style="flex:1">Restore</button></div></div>`;
 if(site){const inst=matchMedia('(display-mode:standalone)').matches||navigator.standalone,seen=()=>{try{return localStorage.getItem('worth-it-hint')}catch{return 1}};
  $('#hint').hidden=inst||!matchMedia('(pointer:coarse)').matches||!!seen();$('#hintX').onclick=()=>{$('#hint').hidden=true;try{localStorage.setItem('worth-it-hint','1')}catch{}};
- $('#rP').textContent='The photo is read on your phone and never uploaded. The first time takes a little longer.';
+ $('#rP').textContent='The photo is read on your own device and never uploaded. The first time takes a little longer.';
  addEventListener('storage',e=>{if(e.key==KEY||e.key===null){mine=new Map(lsGet().map(x=>[x.id,x]));pend.forEach((x,k)=>x?mine.set(k,x):mine.delete(k));render()}});
  navigator.storage?.persist?.().catch?.(()=>{});
  $('#bFile').onchange=async()=>{const file=$('#bFile').files[0];if(!file)return;try{const a=JSON.parse(await file.text()).buys.filter(x=>ok(x)&&x.p>0&&/^[\w-]{1,40}$/.test(x.id));if(!a.length)throw 0;demo=null;
